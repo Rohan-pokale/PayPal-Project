@@ -1,6 +1,7 @@
 package com.paypal.user_service.Controller;
 
 
+import com.paypal.user_service.Dto.UserResponseDto;
 import com.paypal.user_service.Entity.Users;
 import com.paypal.user_service.Services.UserService;
 import lombok.RequiredArgsConstructor;
@@ -8,34 +9,33 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping("/api/user")
 @RequiredArgsConstructor
 public class UserController {
 
     private final UserService userService;
 
 
-    @PostMapping
-    public ResponseEntity<Users> createUser(@RequestBody Users users){
-        Users users1 = userService.createUser(users);
-        return ResponseEntity.status(HttpStatus.CREATED).body(users1);
+    @GetMapping("/me")
+    public ResponseEntity<Users> getCurrentUser(Principal principal) {
+        Users user = userService.findByEmail(principal.getName());
+        return ResponseEntity.ok(user);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Users> getUserById(@PathVariable Long id) {
-        Users users = userService.getUserById(id);
-        return new ResponseEntity<>(users,HttpStatus.OK);
+    public ResponseEntity<UserResponseDto> getUserById(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.getUserById(id));
     }
 
-    @GetMapping
-    public ResponseEntity<List<Users>> getAllUsers(){
+    // Admin only
+    @GetMapping("/all")
+    public ResponseEntity<List<Users>> getAllUsers() {
         return ResponseEntity.ok(userService.getAllUsers());
     }
-
-
 
 
 }
